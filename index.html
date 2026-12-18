@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Wordz en español</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet" />
+    
+    
+      <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Arrastrá sobre las letras y formá <span class="hl">palabras en español</span>, contra reloj.</h1>
+      <p class="lede">El reemplazo jugable de Wordz 2, directo en el navegador y sin instalar nada: un tablero de letras, tu dedo (o el mouse) uniendo casillas vecinas —también en diagonal— y 90 segundos para encontrar todas las palabras que puedas.</p>
+
+      <div class="controls" aria-label="Ajustes de la partida">
+        <div class="control-group">
+          <span>Tablero</span>
+          <div class="seg" id="sizeSeg" role="group" aria-label="Tamaño del tablero">
+            <button type="button" data-size="4" aria-pressed="true">4 × 4</button>
+            <button type="button" data-size="5" aria-pressed="false">5 × 5</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span>Tiempo</span>
+          <div class="seg" id="timeSeg" role="group" aria-label="Duración de la partida">
+            <button type="button" data-time="60" aria-pressed="false">60 s</button>
+            <button type="button" data-time="90" aria-pressed="true">90 s</button>
+            <button type="button" data-time="120" aria-pressed="false">120 s</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span>Sonido</span>
+          <div class="seg" id="soundSeg" role="group" aria-label="Sonido">
+            <button type="button" data-sound="on" aria-pressed="true">Sí</button>
+            <button type="button" data-sound="off" aria-pressed="false">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <section class="board-card" aria-label="Tablero de juego">
+          <div class="stats">
+            <div class="stat"><div class="num" id="scoreNum">0</div><div class="lbl">Puntos</div></div>
+            <div class="stat" id="timeStat"><div class="num" id="timeNum">1:30</div><div class="lbl">Tiempo</div></div>
+            <div class="stat"><div class="num" id="wordsNum">0</div><div class="lbl">Palabras</div></div>
+          </div>
+          <div class="timerbar" id="timerBar"><div id="timerFill"></div></div>
+
+          <div class="wordbar" id="wordBar">
+            <span class="hint-text" id="wordHint">Tocá «Empezar» y a buscar palabras</span>
+            <span class="current" id="currentWord"></span>
+          </div>
+
+          <div class="board-wrap prestart" id="boardWrap">
+            <div class="board n4" id="board" aria-label="Letras del tablero"></div>
+            <svg class="path-svg" id="pathSvg" aria-hidden="true"><polyline id="pathLine" points="" /></svg>
+            <div class="overlay" id="startOverlay">
+              <h2>¿Listo?</h2>
+              <p>Arrastrá el dedo sobre letras vecinas para formar palabras de 3 letras o más. Al soltar, la palabra se confirma. Las palabras de 6 letras o más te regalan segundos extra.</p>
+              <button type="button" class="btn primary" id="startBtn">Empezar</button>
+            </div>
+            <div class="overlay" id="pauseOverlay" hidden>
+              <h2>Pausa</h2>
+              <p>El reloj está detenido y el tablero tapado. Cuando quieras, seguimos.</p>
+              <button type="button" class="btn primary" id="resumeBtn">Seguir jugando</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" id="confirmBtn" disabled>Confirmar</button>
+            <button type="button" class="btn" id="clearBtn" disabled>Borrar</button>
+            <button type="button" class="btn" id="rotateBtn">Girar tablero</button>
+            <button type="button" class="btn" id="hintBtn" disabled>Pista (−50)</button>
+            <button type="button" class="btn" id="pauseBtn" disabled>Pausa</button>
+            <button type="button" class="btn" id="newBtn">Nuevo tablero</button>
+          </div>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+        </section>
+
+        <aside class="panel" aria-label="Palabras encontradas">
+          <h2>Tus palabras</h2>
+          <p class="sub" id="bestLine">Récord de esta sesión: —</p>
+          <div class="chips" id="foundChips"></div>
+          <p class="empty-note" id="foundEmpty">Todavía no encontraste ninguna. Las que aciertes van a aparecer acá con sus puntos.</p>
+          <div class="scoring">
+            <h3>Cómo se puntúa</h3>
+            <table>
+              <tr><td>3 letras</td><td>100</td><td>6 letras</td><td>700 + 3 s</td></tr>
+              <tr><td>4 letras</td><td>200</td><td>7 letras</td><td>1.100 + 3 s</td></tr>
+              <tr><td>5 letras</td><td>400</td><td>8 o más</td><td>1.600 + 5 s</td></tr>
+            </table>
+            <p class="sub" style="margin-top:10px">También podés tocar las letras una por una y confirmar con el botón. Si te equivocás de camino, arrastrá hacia atrás para deshacer. El diccionario es amplio: acepta conjugaciones, plurales, diminutivos y variantes de género, sin acentos (la Ñ vale como letra propia).</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="info">
+        <section>
+          <h2>¿Qué pasó con Wordz 2?</h2>
+          <p>El juego, de Fugo Games, quedó abandonado: su última actualización en iOS fue en 2017 y hoy figura como inactivo (de Google Play ya lo retiraron). Por eso carga pero nunca pasa de la pantalla inicial: quedó viejo para los iOS actuales y no hay nadie manteniéndolo. Borrarlo y reinstalarlo no suele arreglarlo.</p>
+          <p>Esta página recrea la idea —tablero de letras, arrastrar para formar palabras contra reloj— en español y sin instalar nada.</p>
+        </section>
+        <section>
+          <h2>Otras opciones en iOS</h2>
+          <ul>
+            <li><strong>Boggle With Friends:</strong> lo más parecido a Wordz 2, buscar palabras en una grilla contra reloj y contra otros jugadores.</li>
+            <li><strong>Words of Wonders:</strong> del mismo estudio, Fugo. Crucigramas en vez de tablero contra reloj.</li>
+            <li><strong>Wordscapes:</strong> para jugar solo y relajado, sin apuro.</li>
+            <li><strong>Words With Friends o Scrabble GO:</strong> si lo que más te gustaba era competir con amigos por turnos.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <div class="modal-back" id="endModal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+        <h2 id="endTitle">¡Se acabó el tiempo!</h2>
+        <div class="final-score" id="finalScore">0</div>
+        <p class="summary" id="finalSummary"></p>
+        <h3>Las que encontraste</h3>
+        <div class="chips" id="finalFound"></div>
+        <h3>Las que se te escaparon</h3>
+        <div class="chips" id="finalMissed"></div>
+        <div class="row">
+          <button type="button" class="btn primary" id="againBtn">Jugar otra vez</button>
+          <button type="button" class="btn" id="closeEndBtn">Ver el tablero</button>
+        </div>
+      </div>
+    </div>
+    
+      <script src="game.js"></script>
+  </body>
+</html>
